@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Administrativo - AKALM Serviços Administrativos</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --blue-100: #dbeafe;
+      --yellow: #f59e0b;
+      --yellow-100: #fef3c7;
+      --green: #16a34a;
+      --green-100: #dcfce7;
+      --red: #dc2626;
+      --red-100: #fee2e2;
+      --purple: #7c3aed;
+      --purple-100: #ede9fe;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .sidebar {
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #60a5fa);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--primary-dark);
+      font-size: 20px;
+      letter-spacing: .4px;
+    }
+
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav button.active {
+      background: var(--blue-100);
+      color: var(--primary-dark);
+    }
+
+    .nav span.icon {
+      width: 22px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .main { padding: 28px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .title h2 {
+      margin: 0;
+      font-size: 30px;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .title p {
+      margin: 7px 0 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .filters, .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .filters-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+
+    .filters-header h3, .card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #0f172a;
+    }
+
+    .card h3 { margin-bottom: 16px; font-size: 17px; }
+
+    .reset-btn, .primary-btn {
+      border: 0;
+      background: var(--blue-100);
+      color: var(--primary-dark);
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      color: #0f172a;
+      outline: none;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-height: 138px;
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+
+    .kpi h4 {
+      margin: 0 0 6px 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .kpi .num {
+      font-size: 30px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .kpi .hint {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .chart-wrap {
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 14px 1fr 36px 44px;
+      align-items: center;
+      gap: 9px;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .bar-chart {
+      width: 100%;
+      height: 270px;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+    }
+
+    .y-axis {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      padding-bottom: 32px;
+      text-align: right;
+    }
+
+    .bars-area {
+      position: relative;
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      align-items: end;
+      gap: 13px;
+      padding: 0 8px 31px 8px;
+      height: 250px;
+      background-image: linear-gradient(to top, rgba(226,232,240,.7) 1px, transparent 1px);
+      background-size: 100% 40px;
+    }
+
+    .bar-group {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+    }
+
+    .bar-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+
+    .bar {
+      width: 72%;
+      border-radius: 8px 8px 0 0;
+      background: var(--primary);
+      min-height: 5px;
+    }
+
+    .bar-label {
+      position: absolute;
+      bottom: -28px;
+      font-size: 11px;
+      color: #475569;
+      text-align: center;
+      width: 78px;
+      line-height: 1.05;
+    }
+
+    .line-chart {
+      width: 100%;
+      height: 270px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th { font-weight: 900; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.aberta { background: var(--blue-100); color: var(--primary-dark); }
+    .badge.andamento { background: var(--yellow-100); color: #92400e; }
+    .badge.concluida { background: var(--green-100); color: #166534; }
+    .badge.pendente { background: var(--red-100); color: #991b1b; }
+
+    .note {
+      margin-top: 18px;
+      padding: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 14px;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 180px 180px;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .client-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .client-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .client-card h4 {
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+
+    .client-card p {
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field-row:last-child { border-bottom: 0; }
+
+    .field-row strong { color: #0f172a; }
+    .field-row span { color: var(--muted); }
+
+    .footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 0 8px 0;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid, .settings-grid { grid-template-columns: 1fr; }
+      .client-grid { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .main { padding: 18px; }
+      .topbar { flex-direction: column; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .donut-layout { grid-template-columns: 1fr; }
+      .legend-row { grid-template-columns: 14px 1fr 30px 42px; }
+      th, td { padding: 9px 6px; font-size: 11px; }
+      .client-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <h1>AKALM</h1>
+          <p>Serviços Administrativos</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="active" data-view="dashboard"><span class="icon">▦</span>Dashboard</button>
+        <button data-view="demandas"><span class="icon">▤</span>Demandas</button>
+        <button data-view="clientes"><span class="icon">◉</span>Clientes</button>
+        <button data-view="relatorios"><span class="icon">▥</span>Relatórios</button>
+        <button data-view="configuracoes"><span class="icon">⚙</span>Configurações</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Protótipo acadêmico</strong><br />
+        Painel demonstrativo para acompanhamento de demandas administrativas.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title">
+          <h2 id="page-title">Dashboard administrativo</h2>
+          <p id="page-subtitle">Acompanhamento das demandas da AKALM Serviços Administrativos</p>
+        </div>
+        <div class="user">
+          <span>🔔</span>
+          <div class="avatar">A</div>
+          <strong>Anne</strong>
+        </div>
+      </header>
+
+      <section id="view-dashboard" class="view active">
+        <section class="filters">
+          <div class="filters-header">
+            <h3>Filtros do dashboard</h3>
+            <button class="reset-btn" onclick="resetFilters()">Limpar filtros</button>
+          </div>
+          <div class="filter-grid">
+            <div>
+              <label for="periodo">Período</label>
+              <select id="periodo" onchange="renderDashboard()">
+                <option value="todos">Todos</option>
+                <option value="Jan">Jan</option>
+                <option value="Fev">Fev</option>
+                <option value="Mar">Mar</option>
+                <option value="Abr">Abr</option>
+                <option value="Mai">Mai</option>
+                <option value="Jun">Jun</option>
+              </select>
+            </div>
+            <div>
+              <label for="status">Status</label>
+              <select id="status" onchange="renderDashboard()">
+                <option value="todos">Todos</option>
+                <option value="Aberta">Aberta</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Pendente">Pendente</option>
+              </select>
+            </div>
+            <div>
+              <label for="tipo">Tipo</label>
+              <select id="tipo" onchange="renderDashboard()">
+                <option value="todos">Todos</option>
+                <option value="Cadastro">Cadastro</option>
+                <option value="Documentos">Documentos</option>
+                <option value="Financeiro">Financeiro</option>
+                <option value="Relatório">Relatório</option>
+                <option value="Contrato">Contrato</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div>
+              <label for="cliente">Cliente</label>
+              <select id="cliente" onchange="renderDashboard()">
+                <option value="todos">Todos</option>
+              </select>
+            </div>
+            <div>
+              <label for="responsavel">Responsável</label>
+              <select id="responsavel" onchange="renderDashboard()">
+                <option value="todos">Todos</option>
+                <option value="Anne">Anne</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi"><div class="kpi-icon" style="background:var(--blue-100);color:var(--primary)">▤</div><h4>Total de demandas</h4><div class="num" id="kpi-total">0</div><div class="hint">Total geral filtrado</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--blue-100);color:var(--primary)">□</div><h4>Abertas</h4><div class="num" id="kpi-abertas">0</div><div class="hint">Aguardando início</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--yellow-100);color:var(--yellow)">◷</div><h4>Em andamento</h4><div class="num" id="kpi-andamento">0</div><div class="hint">Em execução</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--green-100);color:var(--green)">✓</div><h4>Concluídas</h4><div class="num" id="kpi-concluidas">0</div><div class="hint">Finalizadas</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--red-100);color:var(--red)">!</div><h4>Pendentes</h4><div class="num" id="kpi-pendentes">0</div><div class="hint">Exigem atenção</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--purple-100);color:var(--purple)">◴</div><h4>Prazos próximos</h4><div class="num" id="kpi-prazos">0</div><div class="hint">Nos próximos 7 dias</div></div>
+        </section>
+
+        <section class="grid">
+          <div class="card">
+            <h3>Demandas por status</h3>
+            <div class="chart-wrap donut-layout">
+              <svg id="donut" width="220" height="220" viewBox="0 0 220 220" aria-label="Demandas por status"></svg>
+              <div class="legend" id="status-legend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Demandas por tipo de solicitação</h3>
+            <div class="bar-chart">
+              <div class="y-axis"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+              <div class="bars-area" id="tipo-bars"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Evolução mensal das demandas</h3>
+            <svg id="line-chart" class="line-chart" viewBox="0 0 640 270" aria-label="Evolução mensal das demandas"></svg>
+          </div>
+
+          <div class="card">
+            <h3>Demandas recentes</h3>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Prazo</th><th>Status</th></tr>
+                </thead>
+                <tbody id="recentes"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-demandas" class="view">
+        <div class="card">
+          <h3>Base de demandas</h3>
+          <div class="toolbar">
+            <input type="text" id="searchDemandas" placeholder="Buscar por ID, cliente ou tipo..." oninput="renderDemandas()" />
+            <select id="statusDemandas" onchange="renderDemandas()">
+              <option value="todos">Todos os status</option>
+              <option value="Aberta">Aberta</option>
+              <option value="Em andamento">Em andamento</option>
+              <option value="Concluída">Concluída</option>
+              <option value="Pendente">Pendente</option>
+            </select>
+            <select id="tipoDemandas" onchange="renderDemandas()">
+              <option value="todos">Todos os tipos</option>
+              <option value="Cadastro">Cadastro</option>
+              <option value="Documentos">Documentos</option>
+              <option value="Financeiro">Financeiro</option>
+              <option value="Relatório">Relatório</option>
+              <option value="Contrato">Contrato</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Abertura</th><th>Prazo</th><th>Status</th><th>Responsável</th></tr>
+              </thead>
+              <tbody id="tabela-demandas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-clientes" class="view">
+        <div class="card">
+          <h3>Clientes vinculados às demandas</h3>
+          <p style="color:var(--muted);line-height:1.6;margin-top:0;">
+            Esta tela representa uma visão simples dos clientes presentes na base de demandas, com o total de solicitações associadas a cada um.
+          </p>
+          <div class="client-grid" id="clientes-grid"></div>
+        </div>
+      </section>
+
+      <section id="view-relatorios" class="view">
+        <section class="kpi-grid">
+          <div class="kpi"><div class="kpi-icon" style="background:var(--blue-100);color:var(--primary)">▤</div><h4>Demandas registradas</h4><div class="num">18</div><div class="hint">Base demonstrativa</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--green-100);color:var(--green)">✓</div><h4>Taxa de conclusão</h4><div class="num" id="taxa-conclusao">0%</div><div class="hint">Concluídas / total</div></div>
+          <div class="kpi"><div class="kpi-icon" style="background:var(--yellow-100);color:var(--yellow)">◷</div><h4>Em acompanhamento</h4><div class="num" id="em-acompanhamento">0</div><div class="hint">Abertas, andamento e pendentes</div></div>
+        </section>
+        <div class="grid">
+          <div class="card">
+            <h3>Resumo analítico</h3>
+            <p style="color:var(--muted);line-height:1.7;margin:0;">
+              O relatório consolidado indica que a maior parte das demandas demonstrativas está relacionada a cadastro e documentos.
+              Os registros pendentes e em andamento podem ser priorizados pela responsável, conforme prazo e tipo de solicitação.
+            </p>
+            <div class="note">
+              Essa área simula uma tela de relatórios, permitindo apresentar uma visão textual dos dados consolidados do dashboard.
+            </div>
+          </div>
+          <div class="card">
+            <h3>Distribuição por prioridade operacional</h3>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Categoria</th><th>Quantidade</th><th>Observação</th></tr></thead>
+                <tbody>
+                  <tr><td>Alta atenção</td><td>3</td><td>Demandas pendentes</td></tr>
+                  <tr><td>Acompanhamento</td><td>5</td><td>Demandas em andamento</td></tr>
+                  <tr><td>Rotina</td><td>6</td><td>Demandas abertas</td></tr>
+                  <tr><td>Finalizadas</td><td>4</td><td>Demandas concluídas</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-configuracoes" class="view">
+        <div class="settings-grid">
+          <div class="card">
+            <h3>Parâmetros do protótipo</h3>
+            <div class="field-row"><strong>Empresa</strong><span>AKALM Serviços Administrativos</span></div>
+            <div class="field-row"><strong>Responsável</strong><span>Anne</span></div>
+            <div class="field-row"><strong>Fonte dos dados</strong><span>Base demonstrativa integrada ao protótipo</span></div>
+            <div class="field-row"><strong>Finalidade</strong><span>Acompanhamento acadêmico das demandas administrativas</span></div>
+          </div>
+          <div class="card">
+            <h3>Critérios de atualização</h3>
+            <div class="field-row"><strong>Entrada de dados</strong><span>Formulário de abertura de demanda</span></div>
+            <div class="field-row"><strong>Base central</strong><span>Registro consolidado das solicitações</span></div>
+            <div class="field-row"><strong>Dashboard</strong><span>Atualização visual dos indicadores</span></div>
+            <div class="field-row"><strong>Publicação</strong><span>Protótipo HTML para GitHub Pages</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">Protótipo acadêmico | Sistemas Integrados de Gestão (AAP) | 2026</div>
+    </main>
+  </div>
+
+  <script>
+    const demandas = [
+      {id:"DM-001", cliente:"Cliente Alfa", tipo:"Cadastro", mes:"Jan", abertura:"03/01/2026", prazo:"08/01/2026", status:"Concluída", responsavel:"Anne"},
+      {id:"DM-002", cliente:"Cliente Beta", tipo:"Documentos", mes:"Jan", abertura:"14/01/2026", prazo:"20/01/2026", status:"Concluída", responsavel:"Anne"},
+      {id:"DM-003", cliente:"Cliente Gama", tipo:"Financeiro", mes:"Fev", abertura:"02/02/2026", prazo:"10/02/2026", status:"Pendente", responsavel:"Anne"},
+      {id:"DM-004", cliente:"Cliente Delta", tipo:"Cadastro", mes:"Fev", abertura:"12/02/2026", prazo:"17/02/2026", status:"Concluída", responsavel:"Anne"},
+      {id:"DM-005", cliente:"Cliente Epsilon", tipo:"Relatório", mes:"Fev", abertura:"20/02/2026", prazo:"28/02/2026", status:"Aberta", responsavel:"Anne"},
+      {id:"DM-006", cliente:"Cliente Zeta", tipo:"Documentos", mes:"Mar", abertura:"08/03/2026", prazo:"15/03/2026", status:"Concluída", responsavel:"Anne"},
+      {id:"DM-007", cliente:"Cliente Eta", tipo:"Contrato", mes:"Mar", abertura:"19/03/2026", prazo:"26/03/2026", status:"Em andamento", responsavel:"Anne"},
+      {id:"DM-008", cliente:"Cliente Teta", tipo:"Cadastro", mes:"Abr", abertura:"03/04/2026", prazo:"08/04/2026", status:"Aberta", responsavel:"Anne"},
+      {id:"DM-009", cliente:"Cliente Iota", tipo:"Documentos", mes:"Abr", abertura:"04/04/2026", prazo:"10/04/2026", status:"Em andamento", responsavel:"Anne"},
+      {id:"DM-010", cliente:"Cliente Kappa", tipo:"Financeiro", mes:"Abr", abertura:"05/04/2026", prazo:"12/04/2026", status:"Pendente", responsavel:"Anne"},
+      {id:"DM-011", cliente:"Cliente Lambda", tipo:"Relatório", mes:"Abr", abertura:"06/04/2026", prazo:"14/04/2026", status:"Concluída", responsavel:"Anne"},
+      {id:"DM-012", cliente:"Cliente Mi", tipo:"Cadastro", mes:"Mai", abertura:"07/05/2026", prazo:"15/05/2026", status:"Aberta", responsavel:"Anne"},
+      {id:"DM-013", cliente:"Cliente Ni", tipo:"Documentos", mes:"Mai", abertura:"08/05/2026", prazo:"18/05/2026", status:"Em andamento", responsavel:"Anne"},
+      {id:"DM-014", cliente:"Cliente Xi", tipo:"Contrato", mes:"Mai", abertura:"10/05/2026", prazo:"20/05/2026", status:"Aberta", responsavel:"Anne"},
+      {id:"DM-015", cliente:"Cliente Omicron", tipo:"Cadastro", mes:"Jun", abertura:"02/06/2026", prazo:"08/06/2026", status:"Aberta", responsavel:"Anne"},
+      {id:"DM-016", cliente:"Cliente Pi", tipo:"Financeiro", mes:"Jun", abertura:"03/06/2026", prazo:"09/06/2026", status:"Pendente", responsavel:"Anne"},
+      {id:"DM-017", cliente:"Cliente Rho", tipo:"Relatório", mes:"Jun", abertura:"04/06/2026", prazo:"11/06/2026", status:"Em andamento", responsavel:"Anne"},
+      {id:"DM-018", cliente:"Cliente Sigma", tipo:"Outros", mes:"Jun", abertura:"05/06/2026", prazo:"12/06/2026", status:"Em andamento", responsavel:"Anne"}
+    ];
+
+    const statusColors = {"Aberta":"#2563eb","Em andamento":"#f59e0b","Concluída":"#16a34a","Pendente":"#dc2626"};
+    const statusClasses = {"Aberta":"aberta","Em andamento":"andamento","Concluída":"concluida","Pendente":"pendente"};
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun"];
+    const tipos = ["Cadastro", "Documentos", "Financeiro", "Relatório", "Contrato", "Outros"];
+
+    function unique(arr){ return [...new Set(arr)].sort(); }
+    function countBy(data, field, order){ const r={}; (order||[]).forEach(k=>r[k]=0); data.forEach(d=>r[d[field]]=(r[d[field]]||0)+1); return r; }
+    function setText(id, value){ document.getElementById(id).textContent = value; }
+
+    function fillClienteFilter(){
+      const select = document.getElementById("cliente");
+      unique(demandas.map(d => d.cliente)).forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c; opt.textContent = c; select.appendChild(opt);
+      });
+    }
+
+    function getFiltered(){
+      const periodo = document.getElementById("periodo").value;
+      const status = document.getElementById("status").value;
+      const tipo = document.getElementById("tipo").value;
+      const cliente = document.getElementById("cliente").value;
+      const responsavel = document.getElementById("responsavel").value;
+      return demandas.filter(d =>
+        (periodo === "todos" || d.mes === periodo) &&
+        (status === "todos" || d.status === status) &&
+        (tipo === "todos" || d.tipo === tipo) &&
+        (cliente === "todos" || d.cliente === cliente) &&
+        (responsavel === "todos" || d.responsavel === responsavel)
+      );
+    }
+
+    function renderKPIs(data){
+      setText("kpi-total", data.length);
+      setText("kpi-abertas", data.filter(d=>d.status==="Aberta").length);
+      setText("kpi-andamento", data.filter(d=>d.status==="Em andamento").length);
+      setText("kpi-concluidas", data.filter(d=>d.status==="Concluída").length);
+      setText("kpi-pendentes", data.filter(d=>d.status==="Pendente").length);
+      setText("kpi-prazos", data.filter(d=>["Aberta","Em andamento","Pendente"].includes(d.status)).slice(0,3).length);
+    }
+
+    function polarToCartesian(cx,cy,r,angle){ const rad=(angle-90)*Math.PI/180; return {x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)}; }
+    function describeArc(cx,cy,r,startAngle,endAngle){
+      const start=polarToCartesian(cx,cy,r,endAngle), end=polarToCartesian(cx,cy,r,startAngle);
+      const large=endAngle-startAngle<=180?"0":"1";
+      return ["M",start.x,start.y,"A",r,r,0,large,0,end.x,end.y].join(" ");
+    }
+
+    function renderDonut(data){
+      const counts=countBy(data,"status",["Aberta","Em andamento","Concluída","Pendente"]);
+      const svg=document.getElementById("donut"); svg.innerHTML="";
+      const total=Object.values(counts).reduce((a,b)=>a+b,0);
+      let angle=0;
+      Object.entries(counts).forEach(([status,value])=>{
+        if(value===0 || total===0) return;
+        const slice=value/total*360;
+        const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+        path.setAttribute("d",describeArc(110,110,74,angle,angle+slice-2));
+        path.setAttribute("stroke",statusColors[status]);
+        path.setAttribute("stroke-width","34");
+        path.setAttribute("fill","none");
+        path.setAttribute("stroke-linecap","round");
+        svg.appendChild(path);
+        angle += slice;
+      });
+      const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      circle.setAttribute("cx","110"); circle.setAttribute("cy","110"); circle.setAttribute("r","46"); circle.setAttribute("fill","#ffffff"); svg.appendChild(circle);
+      const t1=document.createElementNS("http://www.w3.org/2000/svg","text");
+      t1.setAttribute("x","110"); t1.setAttribute("y","105"); t1.setAttribute("text-anchor","middle"); t1.setAttribute("font-size","28"); t1.setAttribute("font-weight","900"); t1.setAttribute("fill","#0f172a"); t1.textContent=total; svg.appendChild(t1);
+      const t2=document.createElementNS("http://www.w3.org/2000/svg","text");
+      t2.setAttribute("x","110"); t2.setAttribute("y","128"); t2.setAttribute("text-anchor","middle"); t2.setAttribute("font-size","12"); t2.setAttribute("fill","#64748b"); t2.textContent="demandas"; svg.appendChild(t2);
+
+      const legend=document.getElementById("status-legend"); legend.innerHTML="";
+      Object.entries(counts).forEach(([status,value])=>{
+        const pct=total?Math.round(value/total*100):0;
+        const row=document.createElement("div"); row.className="legend-row";
+        row.innerHTML=`<span class="dot" style="background:${statusColors[status]}"></span><span>${status}</span><strong>${value}</strong><span>${pct}%</span>`;
+        legend.appendChild(row);
+      });
+    }
+
+    function renderBars(data){
+      const counts=countBy(data,"tipo",tipos);
+      const max=Math.max(6,...Object.values(counts));
+      const area=document.getElementById("tipo-bars"); area.innerHTML="";
+      tipos.forEach(tipo=>{
+        const value=counts[tipo]||0;
+        const group=document.createElement("div"); group.className="bar-group";
+        const height=max?(value/max)*190:0;
+        group.innerHTML=`<div class="bar-val">${value}</div><div class="bar" style="height:${height}px"></div><div class="bar-label">${tipo}</div>`;
+        area.appendChild(group);
+      });
+    }
+
+    function renderLine(data){
+      const counts=countBy(data,"mes",meses);
+      const svg=document.getElementById("line-chart"); svg.innerHTML="";
+      const width=640, height=270, left=50, right=22, top=26, bottom=46;
+      const chartW=width-left-right, chartH=height-top-bottom;
+      const max=Math.max(5,...Object.values(counts));
+      const y=v=>top+chartH-(v/max*chartH);
+      const x=i=>left+(i*(chartW/(meses.length-1)));
+
+      for(let i=0;i<=5;i++){
+        const yy=y(i);
+        const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+        line.setAttribute("x1",left); line.setAttribute("x2",width-right); line.setAttribute("y1",yy); line.setAttribute("y2",yy); line.setAttribute("stroke","#e2e8f0"); line.setAttribute("stroke-width","1"); svg.appendChild(line);
+        const tick=document.createElementNS("http://www.w3.org/2000/svg","text");
+        tick.setAttribute("x",left-12); tick.setAttribute("y",yy+4); tick.setAttribute("text-anchor","end"); tick.setAttribute("font-size","11"); tick.setAttribute("fill","#64748b"); tick.textContent=i; svg.appendChild(tick);
+      }
+
+      const points=meses.map((m,i)=>[x(i),y(counts[m]||0),counts[m]||0,m]);
+      points.forEach(p=>{
+        const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+        rect.setAttribute("x",p[0]-21); rect.setAttribute("y",p[1]); rect.setAttribute("width","42"); rect.setAttribute("height",top+chartH-p[1]); rect.setAttribute("rx","8"); rect.setAttribute("fill","#dbeafe"); rect.setAttribute("opacity",".75"); svg.appendChild(rect);
+      });
+
+      const poly=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+      poly.setAttribute("points",points.map(p=>`${p[0]},${p[1]}`).join(" "));
+      poly.setAttribute("fill","none"); poly.setAttribute("stroke","#2563eb"); poly.setAttribute("stroke-width","4"); poly.setAttribute("stroke-linecap","round"); poly.setAttribute("stroke-linejoin","round"); svg.appendChild(poly);
+
+      points.forEach(p=>{
+        const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+        circle.setAttribute("cx",p[0]); circle.setAttribute("cy",p[1]); circle.setAttribute("r","6"); circle.setAttribute("fill","#2563eb"); circle.setAttribute("stroke","#fff"); circle.setAttribute("stroke-width","3"); svg.appendChild(circle);
+        const val=document.createElementNS("http://www.w3.org/2000/svg","text");
+        val.setAttribute("x",p[0]); val.setAttribute("y",p[1]-12); val.setAttribute("text-anchor","middle"); val.setAttribute("font-size","12"); val.setAttribute("font-weight","800"); val.setAttribute("fill","#0f172a"); val.textContent=p[2]; svg.appendChild(val);
+        const label=document.createElementNS("http://www.w3.org/2000/svg","text");
+        label.setAttribute("x",p[0]); label.setAttribute("y",height-18); label.setAttribute("text-anchor","middle"); label.setAttribute("font-size","12"); label.setAttribute("fill","#475569"); label.textContent=p[3]; svg.appendChild(label);
+      });
+    }
+
+    function renderRecentes(data){
+      const tbody=document.getElementById("recentes"); tbody.innerHTML="";
+      data.slice().reverse().slice(0,7).forEach(d=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${d.id}</td><td>${d.cliente}</td><td>${d.tipo}</td><td>${d.prazo}</td><td><span class="badge ${statusClasses[d.status]}">${d.status}</span></td>`;
+        tbody.appendChild(tr);
+      });
+      if(data.length===0) tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Nenhuma demanda encontrada para os filtros selecionados.</td></tr>`;
+    }
+
+    function renderDashboard(){
+      const data=getFiltered();
+      renderKPIs(data); renderDonut(data); renderBars(data); renderLine(data); renderRecentes(data);
+      renderRelatorios();
+    }
+
+    function resetFilters(){
+      ["periodo","status","tipo","cliente","responsavel"].forEach(id=>document.getElementById(id).value="todos");
+      renderDashboard();
+    }
+
+    function renderDemandas(){
+      const q=(document.getElementById("searchDemandas").value||"").toLowerCase();
+      const st=document.getElementById("statusDemandas").value;
+      const tp=document.getElementById("tipoDemandas").value;
+      const data=demandas.filter(d =>
+        (st==="todos" || d.status===st) &&
+        (tp==="todos" || d.tipo===tp) &&
+        (!q || [d.id,d.cliente,d.tipo,d.status,d.responsavel].some(v=>String(v).toLowerCase().includes(q)))
+      );
+      const tbody=document.getElementById("tabela-demandas"); tbody.innerHTML="";
+      data.forEach(d=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${d.id}</td><td>${d.cliente}</td><td>${d.tipo}</td><td>${d.abertura}</td><td>${d.prazo}</td><td><span class="badge ${statusClasses[d.status]}">${d.status}</span></td><td>${d.responsavel}</td>`;
+        tbody.appendChild(tr);
+      });
+      if(data.length===0) tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Nenhum registro encontrado.</td></tr>`;
+    }
+
+    function renderClientes(){
+      const grid=document.getElementById("clientes-grid"); grid.innerHTML="";
+      unique(demandas.map(d=>d.cliente)).forEach(cliente=>{
+        const ds=demandas.filter(d=>d.cliente===cliente);
+        const ultima=ds[ds.length-1];
+        const card=document.createElement("div");
+        card.className="client-card";
+        card.innerHTML=`<h4>${cliente}</h4><p><strong>Total de demandas:</strong> ${ds.length}</p><p><strong>Último tipo:</strong> ${ultima.tipo}</p><p><strong>Status recente:</strong> <span class="badge ${statusClasses[ultima.status]}">${ultima.status}</span></p>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderRelatorios(){
+      const total=demandas.length;
+      const concluidas=demandas.filter(d=>d.status==="Concluída").length;
+      const acompanhamento=demandas.filter(d=>["Aberta","Em andamento","Pendente"].includes(d.status)).length;
+      document.getElementById("taxa-conclusao").textContent = Math.round((concluidas/total)*100) + "%";
+      document.getElementById("em-acompanhamento").textContent = acompanhamento;
+    }
+
+    const pageInfo = {
+      dashboard: ["Dashboard administrativo", "Acompanhamento das demandas da AKALM Serviços Administrativos"],
+      demandas: ["Demandas", "Consulta e controle dos registros administrativos"],
+      clientes: ["Clientes", "Visão demonstrativa dos clientes vinculados às demandas"],
+      relatorios: ["Relatórios", "Resumo analítico dos indicadores do protótipo"],
+      configuracoes: ["Configurações", "Parâmetros demonstrativos da integração"]
+    };
+
+    function openView(view){
+      document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+      document.getElementById("view-"+view).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+      document.getElementById("page-title").textContent = pageInfo[view][0];
+      document.getElementById("page-subtitle").textContent = pageInfo[view][1];
+      if(view==="demandas") renderDemandas();
+      if(view==="clientes") renderClientes();
+      if(view==="relatorios") renderRelatorios();
+    }
+
+    document.querySelectorAll(".nav button").forEach(btn=>{
+      btn.addEventListener("click", () => openView(btn.dataset.view));
+    });
+
+    fillClienteFilter();
+    renderDashboard();
+    renderDemandas();
+    renderClientes();
+    renderRelatorios();
+  </script>
+</body>
+</html>
